@@ -449,7 +449,7 @@ async function savePdf(btn){
   btn.disabled=true;
   try{
     await Promise.all(['400 12px "IBM Plex Sans Arabic"','600 12px "IBM Plex Sans Arabic"','700 16px Alexandria'].map(f=>document.fonts.load(f,'أيام 123'))).catch(()=>{});
-    const data=await toPdf(sheets(p)),filename='iqama-days.pdf';
+    const data=await toPdf(sheets(p)),filename='ايام الاقامة - '+(sectionOf(p)==='humanities'?'انساني':'علمي')+'.pdf';
     if(window.claude?.use){const d=await claude.use('downloads');if(!d)throw{code:'unavailable'};await d.save({filename,data})}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
   }catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'التطبيق لا يدعم الحفظ هنا. افتح الموقع من المتصفح.':'تعذّر حفظ الملف. حاول مرة أخرى.')}
