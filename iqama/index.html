@@ -398,7 +398,12 @@ function sheets(p){
   return parts.map((part,pg)=>{
     const cv=document.createElement('canvas');cv.width=W*Z;cv.height=H*Z;const g=cv.getContext('2d');g.scale(Z,Z);
     const box=(x,y,w,h,q,col,edge)=>{g.beginPath();g.moveTo(x+q,y);g.arcTo(x+w,y,x+w,y+h,q);g.arcTo(x+w,y+h,x,y+h,q);g.arcTo(x,y+h,x,y,q);g.arcTo(x,y,x+w,y,q);g.closePath();if(col){g.fillStyle=col;g.fill()}if(edge){g.strokeStyle=edge;g.lineWidth=.8;g.stroke()}};
-    const text=(t,x,y,size,col,o={})=>{g.font=(o.w||400)+' '+size+'px '+(o.f||F);g.fillStyle=col;g.textAlign=o.a||'center';g.direction=o.d||'rtl';g.textBaseline='middle';g.fillText(t,x,y)};
+    const text=(t,x,y,size,col,o={})=>{g.font=(o.w||400)+' '+size+'px '+(o.f||F);g.fillStyle=col;g.textAlign=o.a||'center';g.direction=o.d||'rtl';g.textBaseline='middle';
+      // iPhones lift a number written next to a word with tanween, so numbers and words are drawn one by one.
+      if(!(/\d/.test(t)&&/[\u0621-\u064a]/.test(t))){g.fillText(t,x,y);return}
+      const bits=t.match(/\d+|\s+|[^\d\s]+/g).map(b=>[b,g.measureText(b).width]),w=bits.reduce((a,b)=>a+b[1],0);
+      let at=o.a==='right'?x:o.a==='left'?x+w:x+w/2;g.textAlign='right';
+      for(const[b,bw]of bits){if(b.trim())g.fillText(b,at,y);at-=bw}};
     g.fillStyle='#fff';g.fillRect(0,0,W,H);
     let y;
     if(pg===0){
@@ -451,7 +456,11 @@ async function savePdf(btn){
     await Promise.all(['400 12px "IBM Plex Sans Arabic"','600 12px "IBM Plex Sans Arabic"','700 16px Alexandria'].map(f=>document.fonts.load(f,'أيام 123'))).catch(()=>{});
     const data=await toPdf(sheets(p)),filename='ايام الاقامة - '+(sectionOf(p)==='humanities'?'انساني':'علمي')+'.pdf';
     if(window.claude?.use){const d=await claude.use('downloads');if(!d)throw{code:'unavailable'};await d.save({filename,data})}
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+    else{
+      // On iPhone and iPad a download only opens a preview, so offer the share sheet, which can save the file.
+      const file=new File([data],filename,{type:'application/pdf'}),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+      if(ios&&navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file]});btn.disabled=false;return}catch(e){if(e.name==='AbortError'){btn.disabled=false;return}}
+      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
   }catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'التطبيق لا يدعم الحفظ هنا. افتح الموقع من المتصفح.':'تعذّر حفظ الملف. حاول مرة أخرى.')}
   btn.disabled=false;
 }
