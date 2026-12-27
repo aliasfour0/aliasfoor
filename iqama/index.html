@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حاسبة أيام الإقامة</title>
+<meta name="claude:search" content="حاسبة عربية لأيام الإقامة لطلاب الدراسات العليا خارج العراق. تبدأ باختيار القسم: علمي أو إنساني. يضيف المستخدم تاريخ مغادرة العراق وتاريخ دخوله لكل سفرة مع رقم صفحة الجواز، فتحسب الصفحة مجموع الأيام والمتبقي من المدة المطلوبة. تعرض السفرات في جدول قابل للتعديل. Residency day counter, passport stamp tracker, 180-day calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#24161b;--soft:#6d5a61;--line:#e2d7da;--plane:#f6eff1;--deep:#5c1730;--stamp:#0b6b75;--bad:#a8261c;--on:#fff;--ondim:#e8ccd5;--mark:#f3c5d1}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(16px,calc((100vw - 1160px)/2))}
+h1,h2,.big{font-family:Alexandria,Tahoma,sans-serif;line-height:1.3;margin:0}
+h2{font-size:24px;font-weight:700}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:6px}
+button{cursor:pointer;border:1px solid var(--line);background:none;padding:6px 16px}
+input{width:100%;font-size:16px;color:var(--ink);border:1px solid var(--line);background:var(--bg);padding:6px 10px}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>
+{const v=()=>{const h=location.hash.slice(1);document.body.dataset.view=h==='scientific'||h==='humanities'?h:'home'};v();addEventListener('hashchange',()=>{v();scrollTo(0,0)})}
+</script>
+<style>
+body[data-view=home] :is(#calc,#trips),body:not([data-view=home]) #home{display:none!important}
+#home{flex:1;display:grid;place-content:center;justify-items:center;gap:8px;padding:40px 16px;background:var(--deep);color:#fff;text-align:center}
+#home h1{font-size:clamp(22px,4.6vw,36px);line-height:1.5;max-width:22ch;text-wrap:balance}
+#home p{margin:0 0 20px;font-size:18px;color:var(--ondim)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px;width:min(454px,100vw - 32px)}
+.pick a{display:grid;justify-items:center;gap:12px;padding:30px 10px 24px;border-radius:18px;background:#fff;color:var(--deep);font:700 clamp(18px,4.6vw,22px)/1.4 Alexandria,Tahoma,sans-serif;text-decoration:none}
+.pick a:hover{background:var(--plane)}
+.pick i{font-size:36px}
+#home :focus-visible{outline-color:#fff}
+.main{display:grid;place-items:center;min-height:48px;padding:6px 24px;border:1px solid var(--deep);border-radius:6px;background:#fff;color:var(--deep);font-weight:600;text-decoration:none}
+#home .note{width:min(454px,100vw - 32px);margin:14px 0 0;padding:12px 16px;border-radius:14px;background:#fff;color:var(--deep);font-size:15px;line-height:1.7;text-wrap:balance}
+body[data-view=home]{background:var(--deep)}
+body[data-view=home] footer{width:max-content;max-width:calc(100vw - 16px);margin:0 auto 16px;padding:10px;border-radius:14px;background:#fff}
+@media(max-width:350px){body[data-view=home] footer{padding:8px 6px;gap:4px}body footer .social{gap:4px}body footer .social a{padding:0 5px}body footer p{padding:0 6px;letter-spacing:-.2px}}
+</style>
+<section id="home">
+  <h1>حاسبة أيام الإقامة لطلاب الدراسات العليا خارج العراق</h1>
+  <p>اختر القسم</p>
+  <nav class="pick"><a href="#scientific"><i class="fa-solid fa-flask" aria-hidden="true"></i>قسم علمي</a><a href="#humanities"><i class="fa-solid fa-book-open" aria-hidden="true"></i>قسم إنساني</a></nav>
+  <p class="note"><strong>ملاحظة:</strong> تُحسب الإقامة من تاريخ المباشرة في الجامعة إلى تاريخ المناقشة.</p>
+</section>
+<style>
+header{background:var(--deep);color:var(--on)}
+header :focus-visible{outline-color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(21px,3vw,28px);font-weight:700}
+#status{margin-top:clamp(24px,4vw,44px)}
+#full{font-size:18px;color:var(--ondim);margin:0}
+.sum{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 40px}
+.big{font-size:clamp(60px,12vw,120px);font-weight:700;line-height:1.1}
+.big small{font-size:.28em;font-weight:500;margin-inline-start:.4em}
+.tags{display:grid;gap:8px;text-align:center}
+#verdict,#months{font:600 clamp(14px,2vw,17px)/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;margin:0;padding:7px 16px;border-radius:10px;background:#fff;color:var(--deep)}
+@media(max-width:620px){.sum{flex-wrap:nowrap;align-items:center;gap:10px}.big{flex:none;font-size:clamp(42px,13.5vw,60px)}.big small{margin-inline-start:.25em}
+.tags{gap:6px}#verdict,#months{font-size:clamp(10px,3vw,15px);padding:6px 9px}}
+</style>
+<header class="band" id="calc">
+  <div class="top"><h1 id="title">حاسبة أيام الإقامة للأقسام العلمية</h1></div>
+  <div id="status">
+    <p id="full">جارٍ تحميل السجلات…</p>
+    <div id="nums" hidden>
+      <div class="sum"><div class="big"><span id="total"></span><small id="unit"></small></div><div class="tags"><p id="verdict"></p><p id="months"></p></div></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.go{background:var(--deep);color:#fff;border-color:transparent;font-weight:600}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.head div{display:flex;flex-wrap:wrap;gap:8px}
+table{border-collapse:separate;border-spacing:0}
+th:first-child,td:first-child{display:none}
+th{font-weight:600;font-size:15px;text-align:center;vertical-align:middle;padding:16px 6px 12px;line-height:1.35;white-space:nowrap}
+th span{display:grid;place-items:center;height:36px;padding:0 8px;border:1px solid var(--deep);border-radius:6px;background:var(--bg)}
+tbody tr:first-child td{padding-top:12px}
+th:is(:nth-child(3),:nth-child(6),:nth-child(8)) span{font-size:13px;padding:0 5px}
+td{padding:4px 6px;vertical-align:top}
+td input{min-height:36px;padding:3px 8px}.dt input{width:112px;text-align:center;direction:ltr}.dt input::placeholder{color:var(--soft);font-size:14px;opacity:1}
+.pg{text-align:center}.pg input{width:58px;text-align:center}
+:is(th,td):is(:nth-child(2),:nth-child(5)){padding-inline-start:12px}
+:is(th,td):is(:nth-child(3),:nth-child(6)){padding-inline-end:12px}
+:is(th,td):nth-child(n+2):nth-child(-n+8):not(.gap){background:var(--plane)}
+tr:last-child td:nth-child(n+2):nth-child(-n+6):not(.gap){padding-bottom:12px}
+.gap{padding:0;width:14px}
+td.d,th:nth-child(8){text-align:center;padding-inline:14px}
+th:is(:nth-child(2),:nth-child(5),:nth-child(8)){border-start-start-radius:16px}th:is(:nth-child(3),:nth-child(6),:nth-child(8)){border-start-end-radius:16px}
+tr:last-child td:is(:nth-child(2),:nth-child(5),:nth-child(8)){border-end-start-radius:16px}tr:last-child td:is(:nth-child(3),:nth-child(6),:nth-child(8)){border-end-end-radius:16px}
+td:last-child,th:last-child{width:0;padding:0;position:relative}
+/* swiping a row to the right uncovers its delete button on the left */
+.box{width:max-content;max-width:100%;margin-inline:auto;overflow-x:clip}
+@media(min-width:621px){.head div{flex:1}.head button{flex:1}#saved{text-align:center}}
+.box,.box table,#rows td,#rows input,#rows span{touch-action:pan-y}
+#rows{user-select:none;-webkit-user-select:none}
+#rows tr{transition:transform .2s}#rows tr.drag{transition:none}
+td .del{position:absolute;top:4px;right:100%;width:72px;min-height:36px;margin-right:6px;padding:0;border:0;border-radius:9px;background:var(--bad);color:#fff;font-weight:600;visibility:hidden}
+tbody tr:first-child .del{top:12px}
+tr.drag .del,tr.open .del{visibility:visible}
+.d{font:700 17px/1.3 Alexandria,Tahoma,sans-serif;color:var(--stamp);white-space:nowrap}
+.n{display:grid;place-items:center;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.n.bad{color:var(--bad)}
+.w{display:block;font:400 13px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--soft);white-space:normal}
+@media(min-width:621px){td.d>span{width:66px}}
+.w.bad{color:var(--bad)}
+.acts{display:grid;gap:8px;margin-top:16px}.acts button{min-height:48px}
+@media(max-width:620px){#trips{padding-inline:6px}#saved{margin-inline:10px}
+
+table{width:100%}th{font-size:clamp(9.5px,3.1vw,14px);padding:14px 1px 8px}th span{padding:0 2px}th:is(:nth-child(3),:nth-child(6),:nth-child(8)) span{font-size:clamp(9px,2.75vw,12.5px);padding:0 1px}tbody tr:first-child td{padding-top:8px}td{padding:3px 1px}.gap{padding:0 3px;width:6px}
+:is(th,td):is(:nth-child(2),:nth-child(5)){padding-inline-start:4px;width:28%}:is(th,td):is(:nth-child(3),:nth-child(6)){padding-inline-end:6px}
+.n{height:42px}
+.dt{--k:var(--fit,.88);display:block;background:var(--bg);position:relative;height:42px;border:1px solid var(--line);border-radius:6px}
+.dt:focus-within{outline:3px solid var(--stamp);outline-offset:1px}
+.dt input{position:absolute;left:0;top:0;width:calc(100%/var(--k));height:calc(100%/var(--k));transform:scale(var(--k));transform-origin:0 0;border:0;padding:0;background:none;outline:0;letter-spacing:-.4px}
+.pg input{width:100%;min-width:30px;height:42px;padding:0}
+td.d,th:nth-child(8){padding-inline:2px}tbody tr:first-child .del{top:8px}.box{width:100%}.d{font-size:16px}.w{font-size:12px}
+td .del{top:3px;height:42px}}
+@media(max-width:429px){.dt{--k:var(--fit,.92)}}
+@media(max-width:379px){.dt{--k:var(--fit,.84)}}
+@media(max-width:350px){.dt{--k:var(--fit,.74)}#trips{padding-inline:2px}.pg input{min-width:28px}}
+</style>
+<main class="band" id="trips" aria-label="السفرات" hidden>
+  <div class="box"><div class="head"><div><button id="pdf" hidden>حفظ PDF</button><button id="clear">مسح جميع التواريخ</button></div></div><table><thead><tr><th><span>ت</span></th><th><span>مغادرة العراق</span></th><th><span>صفحة</span></th><th class="gap"></th><th><span>دخول العراق</span></th><th><span>صفحة</span></th><th class="gap"></th><th><span>عدد الأيام</span></th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="acts"><button class="go" id="addtrip">إضافة تاريخ</button><a class="main" href="#home">الرئيسية</a></div></div>
+  <p id="saved" role="status" style="color:var(--soft);font-size:14px;margin:16px 0 0"></p>
+</main>
+
+<style>
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+footer{margin-top:auto;padding:24px 10px 14px;display:flex;justify-content:center;align-items:center;gap:8px}
+footer p,.social a{display:inline-flex;align-items:center;height:32px;border-radius:8px;color:#fff;font-size:12.5px;white-space:nowrap}
+footer p{order:-1;margin:0;padding:0 14px;background:var(--deep)}
+.social{display:flex;gap:8px;direction:ltr}
+.social a{gap:6px;padding:0 12px;font-weight:600;text-decoration:none}
+.social i{font-size:16px}
+.social a[href*="instagram.com"]{background:linear-gradient(45deg,#d9651a,#d62976 50%,#7b2fbf)}.social a[href*="wa.me"]{background:#128c4a}
+@media(max-width:480px){footer{gap:5px}.social{gap:5px}footer p,.social a{font-size:clamp(9.5px,2.85vw,12px)}footer p{padding:0 8px}.social a{gap:4px;padding:0 7px}.social i{font-size:14px}}
+#toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;z-index:5}
+#toast button{border-color:currentColor}
+</style>
+<footer><nav class="social"><a href="https://www.instagram.com/ali7asfoor" target="_blank" rel="noopener" aria-label="Instagram: ali7asfoor"><i class="fa-brands fa-instagram"></i><span dir="ltr">Instagram</span></a><a href="https://wa.me/ali7asfoor" target="_blank" rel="noopener" aria-label="WhatsApp: ali7asfoor"><i class="fa-brands fa-whatsapp"></i><span dir="ltr">WhatsApp</span></a></nav><p>إعداد وتصميم: المهندس علي عصفور</p></footer>
+<style>
+.head{flex-wrap:nowrap}.head div{flex-wrap:nowrap}.head button{white-space:nowrap;font-size:14px}
+@media(max-width:620px){.head{gap:8px}.head div{flex:1;gap:8px}.head button{flex:1;padding:6px 10px}}
+#clear{border-color:var(--bad);color:var(--bad)}
+#ask{width:min(360px,100vw - 32px);padding:24px 20px 20px;border:0;border-radius:18px;background:var(--bg);color:var(--ink);text-align:center}
+#ask::backdrop{background:#24161b99}
+#ask h2{font-size:20px}
+#ask p{margin:8px 0 20px;color:var(--soft)}
+#ask div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#yes{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+</style>
+<dialog id="ask" aria-labelledby="askt"><h2 id="askt">مسح جميع التواريخ؟</h2><p>ستُحذف كل التواريخ وأرقام الصفحات في هذا القسم، ولا يمكن استرجاعها.</p><div><button id="no" autofocus>إلغاء</button><button id="yes">نعم، امسح</button></div></dialog>
+<style>
+#rows input{cursor:pointer}
+button,a,input{-webkit-tap-highlight-color:transparent}
+/* the focus ring is only for moving with the keyboard */
+body:not(.keys) :is(:focus,:focus-visible,:focus-within){outline:none!important}
+#pick{width:min(380px,100vw - 24px);padding:18px 16px 16px;border:0;border-radius:18px;background:var(--bg);color:var(--ink);text-align:center}
+#pick::backdrop{background:#24161b99}
+#pick h2{font-size:18px;margin-bottom:12px}
+#steps{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:6px;margin-bottom:12px}
+#steps button{padding:4px;font-size:14px;background:var(--plane);border-color:transparent}
+#steps button[aria-current]{background:var(--deep);color:#fff;font-weight:600}
+#steps button:disabled{color:var(--soft);cursor:default}
+#cells{display:grid;gap:6px;align-content:start;min-height:244px}
+#cells button{padding:4px 2px;font-size:17px}
+#cells.p button{min-height:40px;font-size:16px}
+#cells.m button{font-size:15px;min-height:55px;line-height:1.3}
+@media(hover:hover){#cells button:hover{background:var(--plane)}}
+#cells button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+#cells button:disabled{opacity:.3;cursor:default;background:none}
+#pick .end{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+#wipe{color:var(--bad)}
+</style>
+<dialog id="pick" aria-labelledby="pickt"><h2 id="pickt"></h2><div id="steps"></div><div id="cells"></div><div class="end"><button id="wipe">تفريغ</button><button id="shut">إغلاق</button></div></dialog>
+<style>
+#err{width:min(360px,100vw - 32px);padding:24px 20px 20px;border:0;border-radius:18px;background:var(--bg);color:var(--ink);text-align:center}
+#err::backdrop{background:#24161b99}
+#err h2{font-size:20px;color:var(--bad)}
+#err p{margin:10px 0 0}
+#err dl{display:grid;gap:6px;margin:14px 0}
+#err dl div{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between;align-items:center;padding:8px 14px;border-radius:9px;background:var(--plane)}
+#err dt{color:var(--soft)}#err dd{margin:0;font-weight:600}
+#errfix{color:var(--soft);font-size:15px}
+#err .end{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+</style>
+<dialog id="err" role="alertdialog" aria-labelledby="errt" aria-describedby="errm"><h2 id="errt">تاريخ غير صحيح</h2><p id="errm">لا يمكن أن يكون تاريخ دخول العراق قبل تاريخ مغادرته.</p><dl id="errl"></dl><p id="errfix"></p><div class="end"><button id="errok">إغلاق</button><button class="go" id="again">تعديل التاريخ</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button id="undo">تراجع</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),DAY=864e5,KEY='iqama-people';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?Date.parse(s+'T00:00:00Z')/DAY:null;
+const MONTHS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const make=(y,m,d)=>{const t=new Date(Date.UTC(y,m-1,d));return t.getUTCMonth()===m-1&&t.getUTCDate()===d?t.toISOString().slice(0,10):null};
+const whole=v=>{const m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(v||'');return m&&make(+m[3],+m[2],+m[1])||v||''};
+const slash=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v.split('-').reverse().join('/'):v;
+const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY};
+const show=n=>slash(new Date(n*DAY).toISOString().slice(0,10));
+const word=n=>{const m=n%100;return m>=3&&m<=10?'أيام':m>=11?'يوماً':'يوم'};
+const days=n=>n===1?'يوم واحد':n===2?'يومان':n+' '+word(n);
+const months=n=>{const m=Math.floor(n/30),d=n%30,t=m===1?'شهر واحد':m===2?'شهران':m<=10?m+' أشهر':m+' شهراً';return !m?days(d):d?t+' و'+days(d):t};
+
+let people=[],cur=null,db=null,me=null,loaded=false,local={},undo=null,timer=0;
+const dirty=new Set(),busy=new Set();
+try{local=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(local));return true}catch{return false}};
+// Last record seen on this device: shown when the saved one cannot be reached.
+const CACHE='iqama-last';
+const keepCache=()=>{try{localStorage.setItem(CACHE,JSON.stringify(people.filter(p=>!p.fresh).map(clean)))}catch{}};
+const cached=()=>{try{const c=JSON.parse(localStorage.getItem(CACHE));return Array.isArray(c)?c:[]}catch{return[]}};
+// Each section keeps its own record.
+const SECTIONS={scientific:{need:180,title:'حاسبة أيام الإقامة للأقسام العلمية'},humanities:{need:120,title:'حاسبة أيام الإقامة للأقسام الإنسانية'}};
+const section=()=>document.body.dataset.view==='humanities'?'humanities':'scientific';
+const sectionOf=p=>p.section==='humanities'?'humanities':'scientific';
+const P=()=>people.find(p=>p.id===cur);
+const clean=p=>({id:p.id,section:sectionOf(p),name:p.name,need:p.need,order:p.order,trips:p.trips.map(t=>({id:t.id,out:t.out||'',outPage:t.outPage||'',in:t.in||'',inPage:t.inPage||''}))});
+
+function calc(p){
+  const now=today();
+  const list=p.trips.map(t=>{
+    const a=num(t.out),b=num(t.in);let n=0,note='',bad=false,end=b;
+    const half=['out','in'].find(k=>t[k]&&num(t[k])===null);
+    if(half){bad=true;note='أعد اختيار التاريخ';return{t,a:null,end:0,n:0,note,bad,done:false}}
+    // Nothing is counted until both dates are in.
+    if(b===null)note='';else if(a===null)note='أدخل تاريخ المغادرة';
+    else if(b<a){bad=true}
+    else{n=b-a;if(b>now)note='تتضمن أياماً لم تأتِ بعد'}
+    return{t,a,end,n,note,bad,done:a!==null&&b!==null};
+  });
+  const ok=list.filter(x=>x.done&&!x.bad).sort((x,y)=>x.a-y.a);
+  let total=0;
+  ok.forEach((x,i)=>{if(i&&x.a<ok[i-1].end){x.note='أيامها مشتركة مع سفرة أخرى';x.bad=true}total+=x.n});
+  return{list,ok,total,now};
+}
+
+function figures(){
+  const p=P();$('nums').hidden=$('trips').hidden=!p;
+  if(!p)return;
+  const c=calc(p),left=p.need-c.total;
+  $('full').hidden=true;$('total').textContent=c.total;$('unit').textContent=word(c.total);
+  $('verdict').textContent=left>0?'المتبقي من المدة المطلوبة: '+days(left):left?'تجاوزت المدة المطلوبة بـ '+days(-left):'اكتملت المدة المطلوبة';
+  $('months').textContent='المجموع: '+(c.total?months(c.total):'0 يوم');
+  c.list.forEach(x=>{const e=$('d-'+x.t.id);if(e)e.innerHTML=`<span class="n${x.bad&&!x.n?' bad':''}">${x.done?x.n:''}</span>${x.note?`<span class="w${x.bad?' bad':''}">${x.note}</span>`:''}`});
+}
+function rows(){
+  const p=P();if(!p)return;
+  $('rows').innerHTML=p.trips.map((t,i)=>{const f=(k,l,x)=>`<td data-l="${l}"${x?' class="pg"':''}>${x?'':`<span class="dt">`}<input id="${k}-${esc(t.id)}" data-t="${esc(t.id)}" data-k="${k}" aria-label="${l}، السفرة ${i+1}" readonly autocomplete="off"${x?'':' placeholder="يوم/شهر/سنة"'} value="${esc(x?t[k]:slash(t[k]))}">${x?'':'</span>'}</td>`;
+    return`<tr><td>${i+1}</td>${f('out','مغادرة العراق')}${f('outPage','صفحة',1)}<td class="gap"></td>${f('in','دخول العراق')}${f('inPage','صفحة',1)}<td class="gap"></td><td class="d" id="d-${esc(t.id)}"></td><td><button class="del" data-del="${esc(t.id)}" aria-label="حذف السفرة ${i+1}">حذف</button></td></tr>`}).join('');
+}
+// Scales the dates to their boxes, whatever text size the phone uses.
+function fit(){
+  const root=document.documentElement,box=document.querySelector('.dt');if(box&&!box.clientWidth)return;if(!box||innerWidth>620){root.style.removeProperty('--fit');return}
+  const p=document.createElement('span');p.textContent='00/00/0000';p.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font-size:16px;letter-spacing:-.4px';document.body.append(p);
+  const w=p.getBoundingClientRect().width;p.remove();root.style.setProperty('--fit',Math.max(.5,Math.min(1,(box.clientWidth-4)/(w+4))).toFixed(3));
+}
+addEventListener('resize',fit);addEventListener('hashchange',()=>{flush();$('toast').hidden=true;for(const d of[$('ask'),$('pick'),$('err')])d.open&&d.close();render()});document.fonts?.ready.then(fit);document.fonts?.addEventListener?.('loadingdone',fit);
+function render(){
+  const sec=section();$('title').textContent=SECTIONS[sec].title;
+  if(loaded&&!people.some(p=>sectionOf(p)===sec))people.push(blank(sec));
+  cur=people.find(p=>sectionOf(p)===sec)?.id??null;
+  rows();figures();fit()}
+
+// Date picker: day, then month, then year. The years run from 2022 to the current one.
+const FIRST_YEAR=2022,PAGES=50;let at=null;
+function openPick(x){
+  const t=P()?.trips.find(t=>t.id===x.dataset.t);if(!t)return;
+  if(x.dataset.k.endsWith('Page')){
+    at={x,k:x.dataset.k,page:true};$('pickt').textContent=at.k==='outPage'?'صفحة مغادرة العراق':'صفحة دخول العراق';$('wipe').disabled=!t[at.k];$('steps').hidden=true;
+    const c=$('cells');c.className='p';c.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';
+    c.innerHTML=Array.from({length:PAGES},(_,i)=>`<button data-v="${i+1}" aria-pressed="${t[at.k]===String(i+1)}">${i+1}</button>`).join('');
+    $('pick').showModal();return;
+  }
+  $('steps').hidden=false;
+  const v=num(t[x.dataset.k])!==null?t[x.dataset.k].split('-').map(Number):[];
+  at={x,k:x.dataset.k,step:0,d:v[2],m:v[1],y:v[0]};
+  $('pickt').textContent=at.k==='out'?'تاريخ مغادرة العراق':'تاريخ دخول العراق';$('wipe').disabled=!t[at.k];
+  drawPick();$('pick').showModal();
+}
+function drawPick(){
+  const{d,m,y,step}=at,names=['اليوم','الشهر','السنة'],vals=[d,m&&MONTHS[m-1],y],btn=(v,l,on,off)=>`<button data-v="${v}" aria-pressed="${on}"${off?' disabled':''}>${l}</button>`;
+  $('steps').innerHTML=names.map((n,i)=>`<button data-step="${i}"${i===step?' aria-current="step"':''}${i>step&&!vals[i]?' disabled':''}>${i<=step&&i!==step||vals[i]?vals[i]:n}</button>`).join('');
+  const last=new Date().getFullYear(),range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),c=$('cells');
+  c.className=step===1?'m':'';c.style.gridTemplateColumns=`repeat(${step?3:7},minmax(0,1fr))`;
+  c.innerHTML=step===0?range(1,31).map(n=>btn(n,n,n===d)).join('')
+    :step===1?MONTHS.map((n,i)=>btn(i+1,`${i+1}<br>${n}`,i+1===m,!make(2024,i+1,d))).join('')
+    :range(FIRST_YEAR,last).map(n=>btn(n,n,n===y,!make(n,m,d))).join('');
+}
+// Shows why a date was not accepted; the stored date stays as it was.
+function refuse(title,text,rows,fix){
+  $('errt').textContent=title;$('errm').textContent=text;$('errfix').textContent=fix;
+  $('errl').innerHTML=rows.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+  $('pick').close();$('err').showModal();
+}
+function setDate(v){
+  // The record may have been reloaded while the picker was open, so find the trip again.
+  const{x,k}=at,t=P()?.trips.find(t=>t.id===x.dataset.t);if(!t){$('pick').close();return}
+  const o=num(k==='out'?v:t.out),i=num(k==='in'?v:t.in);
+  if(!at.page&&v&&o!==null&&i!==null&&i<o)return refuse('تاريخ غير صحيح','لا يمكن أن يكون تاريخ دخول العراق قبل تاريخ مغادرته.',[['مغادرة العراق',show(o)],['دخول العراق',show(i)]],
+    k==='in'?'اختر تاريخ دخول في يوم المغادرة نفسه أو بعده.':'اختر تاريخ مغادرة في يوم الدخول نفسه أو قبله، أو فرّغ تاريخ الدخول أولاً.');
+  if(!at.page&&v&&o!==null){
+    // Only finished trips are compared: a row without its entry date may simply not be filled in yet.
+    const all=P().trips,span=(a,b)=>'من '+show(a)+' إلى '+show(b);
+    const q=all.findIndex(z=>{const a=num(z.out),b=num(z.in);return z!==t&&a!==null&&b!==null&&b>=a&&(i===null?o>=a&&o<b:o<b&&a<i)});
+    if(q>=0)return refuse('سفرتان في الفترة نفسها','لا يمكن أن تبدأ سفرة قبل انتهاء سفرة أخرى، لأن الأيام المشتركة ستُحسب مرتين.',
+      [['الصف '+(all.indexOf(t)+1),i===null?'مغادرة '+show(o):span(o,i)],['الصف '+(q+1),span(num(all[q].out),num(all[q].in))]],'راجع تواريخ الصفين وعدّل التاريخ الخطأ. لم يُحفظ التاريخ الذي اخترته.');
+  }
+  t[k]=v;changed(P());$('pick').close();const e=$(k+'-'+t.id)||x;e.value=slash(v);figures()}
+const touched={};
+function changed(p){touched[p.id]=Date.now();delete p.fresh;dirty.add(p.id);local[p.id]=clean(p);keepLocal();keepCache();$('saved').textContent='جارٍ الحفظ…';clearTimeout(timer);timer=setTimeout(flush,600)}
+async function flush(){for(const id of[...dirty])save(id)}
+async function save(id){
+  if(busy.has(id))return;
+  const p=people.find(x=>x.id===id);dirty.delete(id);if(!p)return;busy.add(id);
+  try{
+    if(!db||!me)throw 0;
+    const d=db.doc('data/users/'+me+'/'+id);
+    await d.set(clean(p));
+    if(local[id]&&!dirty.has(id)){delete local[id];keepLocal()}
+    $('saved').textContent='تم الحفظ.';
+  }catch{
+    local[id]=clean(p);
+    $('saved').textContent=keepLocal()?'تم الحفظ على هذا الجهاز فقط.':'تعذّر الحفظ. ستضيع التغييرات عند إغلاق الصفحة.';
+  }
+  busy.delete(id);if(dirty.has(id))save(id);
+}
+function toast(msg,fn){undo=fn;$('undo').hidden=!fn;$('toast').firstElementChild.textContent=msg;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,8000)}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const p=P();
+  if(b.id==='addtrip'){const t={id:uid(),out:'',outPage:'',in:'',inPage:''};p.trips.push(t);changed(p);rows();figures();const n=$('out-'+t.id);n.scrollIntoView({block:'nearest'})}
+  else if(b.dataset.del){const i=p.trips.findIndex(t=>t.id===b.dataset.del),[t]=p.trips.splice(i,1);changed(p);rows();figures();toast('حُذف الصف '+(i+1),()=>{p.trips.splice(i,0,t);cur=p.id;changed(p)})}
+  else if(b.id==='undo'){$('toast').hidden=true;undo?.();render()}
+  else if(b.id==='pdf')savePdf(b);
+  else if(b.id==='clear'){if(p.trips.some(t=>t.out||t.in||t.outPage||t.inPage))$('ask').showModal();else toast('لا توجد تواريخ لمسحها.')}
+  else if(b.dataset.step){at.step=+b.dataset.step;drawPick()}
+  else if(b.dataset.v&&at.page)setDate(b.dataset.v);
+  else if(b.dataset.v){at[['d','m','y'][at.step]]=+b.dataset.v;if(at.step<2){at.step++;drawPick()}else setDate(make(at.y,at.m,at.d))}
+  else if(b.id==='wipe')setDate('');
+  else if(b.id==='errok')$('err').close();
+  else if(b.id==='again'){$('err').close();const e=$(at.k+'-'+at.x.dataset.t);if(e)openPick(e)}
+  else if(b.id==='shut')$('pick').close();
+  else if(b.id==='no')$('ask').close();
+  else if(b.id==='yes'){$('ask').close();$('toast').hidden=true;p.trips=blank(section()).trips;changed(p);render()}
+});
+document.addEventListener('click',e=>{const x=e.target;if(x.matches?.('#rows input'))openPick(x);else if(x.id==='pick'||x.id==='ask'||x.id==='err')x.close()});
+document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.add('keys')});
+document.addEventListener('pointerdown',()=>document.body.classList.remove('keys'),true);
+// Swipe a trip from left to right to show its delete button.
+const OPEN=84;let drag=null,swiped=false;
+const shift=(tr,x)=>{tr.style.transform=x?`translateX(${x}px)`:'';tr.classList.toggle('open',x===OPEN)};
+const closeRows=but=>document.querySelectorAll('#rows tr.open').forEach(tr=>{if(tr!==but)shift(tr,0)});
+document.addEventListener('pointerdown',e=>{
+  swiped=false;const tr=e.target.closest?.('#rows tr');
+  if(e.target.closest?.('.del'))return;
+  if(document.querySelector('#rows tr.open')&&!tr?.classList.contains('open')){closeRows();swiped=!!tr}
+  if(tr&&e.isPrimary&&e.button===0)drag={tr,x:e.clientX,y:e.clientY,from:tr.classList.contains('open')?OPEN:0,on:false};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag||!e.isPrimary)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on){
+    if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){drag=null;return}
+    if(Math.abs(dx)<8||!drag.from&&dx<0)return;
+    drag.on=true;drag.tr.classList.add('drag');closeRows(drag.tr);
+  }
+  drag.at=Math.max(0,Math.min(OPEN,drag.from+dx));drag.tr.style.transform=`translateX(${drag.at}px)`;
+});
+const drop=e=>{
+  if(!drag)return;const{tr,on,at,from}=drag;drag=null;
+  if(on){swiped=true;tr.classList.remove('drag');shift(tr,e.type==='pointerup'&&(from?at>OPEN*.7:at>OPEN*.35)?OPEN:0)}
+  else if(from){swiped=true;shift(tr,0)}
+};
+document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+// The tap that ends a swipe, or closes an open row, must not open the date picker.
+document.addEventListener('click',e=>{if(swiped&&e.target.closest?.('#rows')){swiped=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('keydown',e=>{const tr=e.target.closest?.('#rows tr');if(e.key==='Delete'&&tr){closeRows();shift(tr,OPEN);tr.querySelector('.del').focus()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('#rows input')){e.preventDefault();openPick(e.target)}});
+// Draws the record on A4 pages (595 x 842 pt); the canvas shapes the Arabic text.
+function sheets(p){
+  const c=calc(p),W=595,H=842,M=36,Z=3,F='"IBM Plex Sans Arabic",Tahoma,sans-serif',T='Alexandria,Tahoma,sans-serif';
+  const red='#5c1730',ink='#24161b',soft='#6d5a61',line='#dccfd3',plane='#f6eff1';
+  const list=c.list.filter(x=>x.t.out||x.t.in||x.t.outPage||x.t.inPage);
+  const first=22,more=28,row=25,parts=[list.slice(0,first)];
+  for(let k=first;k<list.length;k+=more)parts.push(list.slice(k,k+more));
+  const cols=[['ت',34],['مغادرة العراق',125],['صفحة',62],['دخول العراق',125],['صفحة',62],['عدد الأيام',115]];
+  let n=0;
+  return parts.map((part,pg)=>{
+    const cv=document.createElement('canvas');cv.width=W*Z;cv.height=H*Z;const g=cv.getContext('2d');g.scale(Z,Z);
+    const box=(x,y,w,h,q,col,edge)=>{g.beginPath();g.moveTo(x+q,y);g.arcTo(x+w,y,x+w,y+h,q);g.arcTo(x+w,y+h,x,y+h,q);g.arcTo(x,y+h,x,y,q);g.arcTo(x,y,x+w,y,q);g.closePath();if(col){g.fillStyle=col;g.fill()}if(edge){g.strokeStyle=edge;g.lineWidth=.8;g.stroke()}};
+    const text=(t,x,y,size,col,o={})=>{g.font=(o.w||400)+' '+size+'px '+(o.f||F);g.fillStyle=col;g.textAlign=o.a||'center';g.direction=o.d||'rtl';g.textBaseline='middle';g.fillText(t,x,y)};
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);
+    let y;
+    if(pg===0){
+      g.fillStyle=red;g.fillRect(0,0,W,72);
+      text(SECTIONS[sectionOf(p)].title,W/2,37,20,'#fff',{w:700,f:T});
+      const left=p.need-c.total,w=(W-2*M-24)/3,cards=[['مجموع الأيام',days(c.total),c.total>=30?months(c.total):''],['المدة المطلوبة',days(p.need),months(p.need)],left>0?['المتبقي',days(left),left>=30?months(left):'']:['الزيادة على المدة',left?days(-left):'0 يوم','المدة المطلوبة مكتملة']];
+      cards.forEach(([a,b,d],k)=>{const x=W-M-w-k*(w+12);box(x,92,w,70,9,k?plane:red);const mid=x+w/2;
+        text(a,mid,108,10.5,k?soft:'#e8ccd5');text(b,mid,128,16,k?ink:'#fff',{w:700,f:T});if(d)text(d,mid,148,10,k?soft:'#e8ccd5')});
+      y=182;
+    }else{text(SECTIONS[sectionOf(p)].title,W-M,40,12,red,{a:'right',w:600});y=58}
+    const top=y;box(M,y,W-2*M,30,0,red);let x=W-M;
+    cols.forEach(([t,w])=>{text(t,x-w/2,y+15.5,11.5,'#fff',{w:600});x-=w});y+=30;
+    part.forEach((o,k)=>{
+      if(k%2){g.fillStyle=plane;g.fillRect(M,y,W-2*M,row)}
+      const wrong=o.bad&&!o.n,mid=y+row/2+.5;x=W-M;
+      const vals=[++n,slash(o.t.out)||'—',o.t.outPage||'—',slash(o.t.in)||'—',o.t.inPage||'—',wrong?'غير محسوبة':o.done?o.n:'—'];
+      vals.forEach((v,q)=>{const w=cols[q][1],hot=q===5&&wrong;text(String(v),x-w/2,mid,q===5&&!wrong?13:11.5,hot?'#a8261c':q===0?soft:ink,{w:q===5||hot?600:400,d:/\d/.test(v)?'ltr':'rtl'});x-=w});
+      y+=row;g.strokeStyle=line;g.lineWidth=.6;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();
+    });
+    if(pg===parts.length-1){
+      g.fillStyle='#ead9de';g.fillRect(M,y,W-2*M,30);
+      text('المجموع الكلي',W-M-14,y+15.5,12,red,{a:'right',w:600});text(days(c.total),M+cols[5][1]/2,y+15.5,13,red,{w:700});y+=30;
+    }
+    g.strokeStyle=line;g.lineWidth=.8;x=W-M;g.beginPath();cols.slice(0,-1).forEach(([,w],k)=>{x-=w;const end=pg===parts.length-1?y-30:y;g.moveTo(x,top+30);g.lineTo(x,end)});g.stroke();
+    g.strokeStyle=red;g.lineWidth=1;g.strokeRect(M,top,W-2*M,y-top);
+    return cv;
+  });
+}
+// Wraps one JPEG per page in a PDF file.
+async function toPdf(pages){
+  const enc=new TextEncoder(),out=[],at=[];let size=0;
+  const add=d=>{const b=typeof d==='string'?enc.encode(d):d;out.push(b);size+=b.length};
+  const obj=(id,d,data)=>{at[id]=size;add(id+' 0 obj\n'+d);if(data){add('\nstream\n');add(data);add('\nendstream')}add('\nendobj\n')};
+  add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,'<</Type/Pages/Count '+pages.length+'/Kids['+pages.map((_,k)=>3+k*3+' 0 R').join(' ')+']>>');
+  for(let k=0;k<pages.length;k++){
+    const cv=pages[k],blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.93)),jpg=new Uint8Array(await blob.arrayBuffer()),id=3+k*3,draw=enc.encode('q 595.28 0 0 841.89 0 0 cm /I Do Q');
+    obj(id,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I '+(id+2)+' 0 R>>>>/Contents '+(id+1)+' 0 R>>');
+    obj(id+1,'<</Length '+draw.length+'>>',draw);
+    obj(id+2,'<</Type/XObject/Subtype/Image/Width '+cv.width+'/Height '+cv.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+jpg.length+'>>',jpg);
+  }
+  const start=size;add('xref\n0 '+at.length+'\n0000000000 65535 f \n');for(let k=1;k<at.length;k++)add(String(at[k]).padStart(10,'0')+' 00000 n \n');
+  add('trailer\n<</Size '+at.length+'/Root 1 0 R>>\nstartxref\n'+start+'\n%%EOF');
+  return new Blob(out,{type:'application/pdf'});
+}
+async function savePdf(btn){
+  const p=P();if(!p||!p.trips.some(t=>t.out||t.in))return toast('أضف تاريخاً واحداً على الأقل ثم احفظ.');
+  btn.disabled=true;
+  try{
+    await Promise.all(['400 12px "IBM Plex Sans Arabic"','600 12px "IBM Plex Sans Arabic"','700 16px Alexandria'].map(f=>document.fonts.load(f,'أيام 123'))).catch(()=>{});
+    const data=await toPdf(sheets(p)),filename='iqama-days.pdf';
+    if(window.claude?.use){const d=await claude.use('downloads');if(!d)throw{code:'unavailable'};await d.save({filename,data})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+  }catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'التطبيق لا يدعم الحفظ هنا. افتح الموقع من المتصفح.':'تعذّر حفظ الملف. حاول مرة أخرى.')}
+  btn.disabled=false;
+}
+// An empty first record, shown but not saved until the person edits it.
+const blank=sec=>({fresh:true,id:sec==='humanities'?sec:uid(),section:sec,name:'سجلي',need:SECTIONS[sec].need,order:1,trips:[1,2,3].map(()=>({id:uid(),out:'',outPage:'',in:'',inPage:''}))});
+function take(remote){
+  const map=new Map(remote.map(p=>[p.id,p]));
+  for(const id in local)map.set(id,local[id]);
+  for(const id of new Set([...dirty,...busy,...Object.keys(touched).filter(k=>Date.now()-touched[k]<5000)])){const p=people.find(x=>x.id===id);p?map.set(id,p):map.delete(id)}
+  const next=[...map.values()].filter(p=>p&&p.id&&Array.isArray(p.trips)).map(p=>({...structuredClone(p),name:String(p.name||'بلا اسم'),need:SECTIONS[sectionOf(p)].need,trips:p.trips.map(t=>({...t,out:whole(t.out),in:whole(t.in)}))})).sort((a,b)=>(a.order||0)-(b.order||0));
+  const flat=l=>JSON.stringify(l.map(clean).sort((a,b)=>a.id<b.id?-1:1)),same=loaded&&flat(next)===flat(people.filter(p=>!p.fresh));
+  loaded=true;if(same)return;
+  people=next;if(next.length)keepCache();render();
+  if(db)for(const id in local)if(people.some(p=>p.id===id))dirty.add(id);
+  if(db&&dirty.size)flush();
+}
+
+async function start(s){
+  if(s?.people){people=s.people;cur=s.cur;loaded=true;(s.dirty||[]).forEach(i=>dirty.add(i));render()}else render();
+  const late=setTimeout(()=>{if(loaded)return;const c=cached();if(c.length)take(c);else $('full').textContent='التحميل يتأخر. تأكد من الإنترنت، وسجلك محفوظ.'},8000);
+  const C=window.claude;if(!C?.use){$('pdf').hidden=false;clearTimeout(late);if(!loaded)take(cached());return}
+  C.use('downloads').then(d=>{$('pdf').hidden=!d});
+  try{
+    const[d,u]=await Promise.all([C.use('db'),C.use('user')]);
+    const id=await u?.id();if(!d||!id)throw 0;
+    db=d;me=id+'/lists/iqama';
+    db.collection('data/users/'+me).onSnapshot(q=>{if(q.metadata?.fromCache&&!q.docs.length)return;clearTimeout(late);take(q.docs.map(x=>({...x.data(),id:x.id})))},()=>{clearTimeout(late);if(!loaded)take(cached())});
+    flush();
+  }catch{clearTimeout(late);if(!loaded)take(cached())}
+}
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({people:loaded?people:null,cur,dirty:[...dirty,...busy]}));
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
