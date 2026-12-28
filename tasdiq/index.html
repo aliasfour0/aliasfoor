@@ -87,10 +87,10 @@ dt{font-size:13px;color:var(--soft)}dd{margin:0;font-weight:600}
 const $=i=>document.getElementById(i);
 const orig=['سلّم الأوراق الأصلية مع المترجمة إلى الموظف المختص.'];
 const stations=[
-{t:'مكتب الترجمة',fa:'دفتر ترجمه رسمی شماره ۲۱۹',adr:'تهران، خیابان انقلاب، نرسیده به میدان فردوسی، خیابان شهید موسوی (فرصت سابق)، نبش خیابان مهزاد (حسینعلی البرز)، پلاک ۶۰، طبقه ۳',ll:'35.7045416,51.4211268',c:'PC3C+RF',n:'rbvPEkGxiJ3e'},
-{t:'السلطة القضائية',d:'إدارة شؤون المترجمين الرسميين (التصديقات)',fa:'قوه قضائیه، اداره امور مترجمان رسمی (تاییدات)',adr:'تهران، ضلع شمالی پارک شهر، خیابان شهید فیاض بخش (بین موحد و سلطانی)، جنب دادسرای ناحیه ۱۲',ll:'35.6846916,51.4158419',c:'MCM8+V8',n:'7bvE8Q2xi1K7',w:orig},
-{t:'وزارة الخارجية الإيرانية',fa:'وزارت امور خارجه',adr:'تهران، میدان امام خمینی، انتهای کوچه پست، سمت چپ، ورودی خیابان ملل متحد، ساختمان شماره ۹ (اداره تایید اسناد)',ll:'35.6867000,51.4177000',c:'MCP9+M3',n:'e47bvEffQxiCxP',h:'السبت إلى الأربعاء، 8:00 إلى 13:00',w:orig},
-{t:'الملحقية الثقافية العراقية',d:'السفارة العراقية',fa:'سفارت عراق',adr:'تهران، خیابان فلسطین جنوبی، بعد از تقاطع بزرگمهر (بین بزرگمهر و باقری)، پلاک ۳۵۲',ll:'35.7035435,51.4030130',c:'PC33+C6',n:'rbvhtApxO3Oa',h:'السبت إلى الأربعاء، 9:00 إلى 13:30',w:['رسم كل ختم <strong>15 دولاراً</strong>، والدفع بالدولار.','اجلب المبلغ مضبوطاً حسب عدد أختامك (15 أو 30 دولاراً مثلاً)، فالموظف لا يستلم 100 دولار ويرجع لك الباقي.','<strong>للخريجين:</strong> ختم الرسالة المجلدة (على صورة الجلسة) <strong>مجاني</strong>، بدون أي مبلغ إضافي.']}];
+{t:'مكتب الترجمة',fa:'دفتر ترجمه رسمی شماره ۲۱۹',adr:'تهران، خیابان انقلاب، نرسیده به میدان فردوسی، خیابان شهید موسوی (فرصت سابق)، نبش خیابان مهزاد (حسینعلی البرز)، پلاک ۶۰، طبقه ۳',ll:'35.7045416,51.4211268',n:'rbvPEkGxiJ3e'},
+{t:'السلطة القضائية',d:'إدارة شؤون المترجمين الرسميين (التصديقات)',fa:'قوه قضائیه، اداره امور مترجمان رسمی (تاییدات)',adr:'تهران، ضلع شمالی پارک شهر، خیابان شهید فیاض بخش (بین موحد و سلطانی)، جنب دادسرای ناحیه ۱۲',ll:'35.6846916,51.4158419',n:'7bvE8Q2xi1K7',w:orig},
+{t:'وزارة الخارجية الإيرانية',fa:'وزارت امور خارجه',adr:'تهران، میدان امام خمینی، انتهای کوچه پست، سمت چپ، ورودی خیابان ملل متحد، ساختمان شماره ۹ (اداره تایید اسناد)',ll:'35.6867000,51.4177000',n:'e47bvEffQxiCxP',h:'السبت إلى الأربعاء، 8:00 إلى 13:00',w:orig},
+{t:'الملحقية الثقافية العراقية',d:'السفارة العراقية',fa:'سفارت عراق',adr:'تهران، خیابان فلسطین جنوبی، بعد از تقاطع بزرگمهر (بین بزرگمهر و باقری)، پلاک ۳۵۲',ll:'35.7035435,51.4030130',n:'rbvhtApxO3Oa',h:'السبت إلى الأربعاء، 9:00 إلى 13:30',w:['رسم كل ختم <strong>15 دولاراً</strong>، والدفع بالدولار.','اجلب المبلغ مضبوطاً حسب عدد أختامك (15 أو 30 دولاراً مثلاً)، فالموظف لا يستلم 100 دولار ويرجع لك الباقي.','<strong>للخريجين:</strong> ختم الرسالة المجلدة (على صورة الجلسة) <strong>مجاني</strong>، بدون أي مبلغ إضافي.']}];
 const ul=l=>`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 // One road for everyone: a0 and b0 are the two sets of papers from the university, t1 to t4 the shared stations
 const P={
@@ -138,9 +138,19 @@ const links=p=>{
   const web={n:'https://nshn.ir/'+p.n,g:'https://www.google.com/maps/search/?api=1&query='+p.ll},[la,ln]=p.ll.split(',');
   const it=(u,sch,pkg,w)=>`intent:${u}#Intent;scheme=${sch};package=${pkg};S.browser_fallback_url=${encodeURIComponent(w)};end`;
   return {web,app:droid?{n:it(`//nshn.ir/?lat=${la}&lng=${ln}`,'https','org.rajman.neshan.traffic.tehran.navigator',web.n),g:it(`//www.google.com/maps/search/?api=1&query=${p.ll}`,'https','com.google.android.apps.maps',web.g)}:ios?{n:'neshan://?ll='+p.ll,g:`comgooglemaps://?q=${p.ll}&zoom=17`}:web}};
-// Tested on an Android phone: snapp://open opens the app on its home screen; snapp://ride restarts it; snappcab://open ends
-// on the web page; a destination sent with any of them is ignored
-const snappWeb='https://app.snapp.taxi',snappApp=droid?`intent://open#Intent;scheme=snapp;S.browser_fallback_url=${encodeURIComponent(snappWeb)};end`:ios?'snapp://open':snappWeb;
+// The taxi screen is app.snapp.taxi/pre-ride, and Snapp has two Android apps (Google Play and its own site), so each is called
+// by name. Chrome allows one app link per tap: a miss comes back as #snapp-N, is remembered, and the next tap uses the next link.
+// Last resort is snapp://open, tested: it opens the app on its general home screen. Not useful: snapp://ride restarts the app,
+// snappcab://open ends on the web page, and a destination sent with any of them is ignored
+const snappWeb='https://app.snapp.taxi/pre-ride',SK='tasdiq-snapp';let sn=0;try{sn=Math.min(2,+localStorage.getItem(SK)||0)}catch{}
+const snappApp=()=>{
+  if(!droid)return ios?'snapp://open':snappWeb;
+  const back=encodeURIComponent(sn<2?location.href.split('#')[0]+'#snapp-'+(sn+1):snappWeb);
+  return sn<2?`intent://app.snapp.taxi/pre-ride#Intent;scheme=https;package=${['cab.snapp.passenger.play','cab.snapp.passenger'][sn]};S.browser_fallback_url=${back};end`:`intent://open#Intent;scheme=snapp;S.browser_fallback_url=${back};end`};
+const miss=()=>{const m=/^#snapp-([12])$/.exec(location.hash);if(!m)return;
+  sn=+m[1];try{localStorage.setItem(SK,sn)}catch{}history.replaceState(null,'',location.href.split('#')[0]);
+  if($('app')){$('app').href=snappApp();$('app').lastChild.textContent='اضغط مرة ثانية لفتح اسنپ'}};
+addEventListener('hashchange',miss);miss();
 const svg=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
 const I={org:svg('<path d="M4 21V5l8-2v18M12 9l8 2v10M2 21h20M7.500 9h1M7.500 13h1M7.500 17h1M15.500 14h1M15.500 17.500h1"/>'),pin:svg('<path d="M12 21.500s7-6.400 7-12a7 7 0 1 0-14 0c0 5.600 7 12 7 12z"/><circle cx="12" cy="9.500" r="2.500"/>'),time:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
 s:svg('<path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M5 16v3M19 16v3M7 14h1M16 14h1"/>'),n:svg('<path d="M12 3l7 17-7-4-7 4z"/>'),g:svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>')};
@@ -159,11 +169,10 @@ const fit=()=>{const d=$('dlg');d.style.cssText='';d.style.zoom=1;
   // Shrink a little on very short screens so the popup never needs scrolling
   for(let z=1;z>.7&&(d.getBoundingClientRect().height>innerHeight-14||d.scrollHeight>d.clientHeight+1);z-=.04){d.style.zoom=z;d.style.maxHeight=(innerHeight-16)/z+'px';d.style.width=Math.min(460,innerWidth-20)/z+'px'}};
 const snappView=p=>{const t=framed||!(droid||ios)?' target="_blank" rel="noopener"':'';
-  // Snapp's search takes coordinates as Google Maps writes them, or a plus code: no address wording to mismatch
-  const row=(id,l,v)=>`<div class="cp"><div><small>${l}</small><strong dir="ltr">${v}</strong></div><button class="btn" data-cp="${v}" id="${id}">نسخ</button></div>`;
-  $('body').innerHTML=row('cp','الموقع الدقيق للمقصد',p.ll.split(',').map(n=>(+n).toFixed(6)).join(', '))+row('cp2','إذا ما طلع، جرب هذا الكود',p.c+' تهران')+`
-  <a class="btn main" id="app" href="${snappApp}"${t}>${I.s}فتح تطبيق اسنپ</a>
-  <p class="hint">انسخ الموقع أولاً، ثم افتح اسنپ واختر «تاکسی» والصقه بخانة «مقصد».${ios?` <br>ما انفتح التطبيق؟ <a href="${snappWeb}" target="_blank" rel="noopener">افتحه بالمتصفح</a>`:''}</p>
+  const xy=p.ll.split(',').map(n=>(+n).toFixed(6)).join(', ');
+  $('body').innerHTML=`<div class="cp"><div><small>إحداثيات المقصد</small><strong dir="ltr">${xy}</strong></div><button class="btn" data-cp="${xy}" id="cp">نسخ</button></div>
+  <a class="btn main" id="app" href="${snappApp()}"${t}>${I.s}<span>${ios||sn==2?'فتح تطبيق اسنپ':'فتح اسنپ على التاكسي'}</span></a>
+  <p class="hint">انسخ الإحداثيات، افتح اسنپ${ios||sn==2?' واختر «تاکسی»':''}، والصقها بخانة «مقصد».${ios?` <br>ما انفتح التطبيق؟ <a href="${snappWeb}" target="_blank" rel="noopener">افتحه بالمتصفح</a>`:''}</p>
   <button class="btn back" id="back">رجوع إلى تفاصيل المحطة</button>`;$('fin').parentNode.hidden=true;fit()};
 const copy=t=>{
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';$('dlg').append(a);a.select();
