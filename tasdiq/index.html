@@ -74,7 +74,7 @@ dt{font-size:13px;color:var(--soft)}dd{margin:0;font-weight:600}
 .hint:empty{display:none}.hint a{color:inherit;font-weight:700}
 #ask{width:min(320px,calc(100vw - 40px));padding:22px 18px 18px;text-align:center}#ask h2{margin-bottom:16px}
 .hint{font-size:13px;color:var(--soft);text-align:center;margin-top:-6px}.care{font-size:15px;line-height:1.5}.end{padding:12px 16px 16px}
-.cp{display:flex;align-items:center;gap:10px;background:var(--ground);border-radius:12px;padding:10px 12px}.cp div{flex:1}.cp small{display:block;font-size:13px;color:var(--soft)}.cp strong{user-select:all}.cp .btn{background:var(--paper);min-width:74px}
+.cp{display:flex;align-items:center;gap:10px;background:var(--ground);border-radius:12px;padding:10px 12px}.cp div{flex:1}.cp small{display:block;font-size:13px;color:var(--soft)}.cp strong{user-select:all;display:block;text-align:right}.cp .btn{background:var(--paper);min-width:74px}
 .back{border:0;font-weight:400;color:var(--soft);margin-bottom:12px}
 #fin{width:100%;border-color:var(--teal)}#fin.on{border-color:var(--line);color:var(--soft)}
 @media(max-height:600px){dialog{font-size:14.5px;line-height:1.45}#pic{height:48px}#body{gap:8px;padding-top:8px}.end{padding:8px 16px 10px}dl div{padding:6px 12px}}
@@ -87,10 +87,10 @@ dt{font-size:13px;color:var(--soft)}dd{margin:0;font-weight:600}
 const $=i=>document.getElementById(i);
 const orig=['سلّم الأوراق الأصلية مع المترجمة إلى الموظف المختص.'];
 const stations=[
-{t:'مكتب الترجمة',fa:'دفتر ترجمه رسمی شماره ۲۱۹',adr:'تهران، خیابان انقلاب، نرسیده به میدان فردوسی، خیابان شهید موسوی (فرصت سابق)، نبش خیابان مهزاد (حسینعلی البرز)، پلاک ۶۰، طبقه ۳',ll:'35.7045416,51.4211268',q:'خیابان شهید موسوی، حسینعلی البرز',n:'rbvPEkGxiJ3e'},
-{t:'السلطة القضائية',d:'إدارة شؤون المترجمين الرسميين (التصديقات)',fa:'قوه قضائیه، اداره امور مترجمان رسمی (تاییدات)',adr:'تهران، ضلع شمالی پارک شهر، خیابان شهید فیاض بخش (بین موحد و سلطانی)، جنب دادسرای ناحیه ۱۲',ll:'35.6846916,51.4158419',q:'دادسرای ناحیه ۱۲ تهران',n:'7bvE8Q2xi1K7',w:orig},
-{t:'وزارة الخارجية الإيرانية',fa:'وزارت امور خارجه',adr:'تهران، میدان امام خمینی، انتهای کوچه پست، سمت چپ، ورودی خیابان ملل متحد، ساختمان شماره ۹ (اداره تایید اسناد)',ll:'35.6867000,51.4177000',q:'ساختمان شماره ۹ وزارت امور خارجه',n:'e47bvEffQxiCxP',h:'السبت إلى الأربعاء، 8:00 إلى 13:00',w:orig},
-{t:'الملحقية الثقافية العراقية',d:'السفارة العراقية',fa:'سفارت عراق',adr:'تهران، خیابان فلسطین جنوبی، بعد از تقاطع بزرگمهر (بین بزرگمهر و باقری)، پلاک ۳۵۲',ll:'35.7035435,51.4030130',q:'خیابان فلسطین جنوبی، بزرگمهر',n:'rbvhtApxO3Oa',h:'السبت إلى الأربعاء، 9:00 إلى 13:30',w:['رسم كل ختم <strong>15 دولاراً</strong>، والدفع بالدولار.','اجلب المبلغ مضبوطاً حسب عدد أختامك (15 أو 30 دولاراً مثلاً)، فالموظف لا يستلم 100 دولار ويرجع لك الباقي.','<strong>للخريجين:</strong> ختم الرسالة المجلدة (على صورة الجلسة) <strong>مجاني</strong>، بدون أي مبلغ إضافي.']}];
+{t:'مكتب الترجمة',fa:'دفتر ترجمه رسمی شماره ۲۱۹',adr:'تهران، خیابان انقلاب، نرسیده به میدان فردوسی، خیابان شهید موسوی (فرصت سابق)، نبش خیابان مهزاد (حسینعلی البرز)، پلاک ۶۰، طبقه ۳',ll:'35.7045416,51.4211268',c:'PC3C+RF',n:'rbvPEkGxiJ3e'},
+{t:'السلطة القضائية',d:'إدارة شؤون المترجمين الرسميين (التصديقات)',fa:'قوه قضائیه، اداره امور مترجمان رسمی (تاییدات)',adr:'تهران، ضلع شمالی پارک شهر، خیابان شهید فیاض بخش (بین موحد و سلطانی)، جنب دادسرای ناحیه ۱۲',ll:'35.6846916,51.4158419',c:'MCM8+V8',n:'7bvE8Q2xi1K7',w:orig},
+{t:'وزارة الخارجية الإيرانية',fa:'وزارت امور خارجه',adr:'تهران، میدان امام خمینی، انتهای کوچه پست، سمت چپ، ورودی خیابان ملل متحد، ساختمان شماره ۹ (اداره تایید اسناد)',ll:'35.6867000,51.4177000',c:'MCP9+M3',n:'e47bvEffQxiCxP',h:'السبت إلى الأربعاء، 8:00 إلى 13:00',w:orig},
+{t:'الملحقية الثقافية العراقية',d:'السفارة العراقية',fa:'سفارت عراق',adr:'تهران، خیابان فلسطین جنوبی، بعد از تقاطع بزرگمهر (بین بزرگمهر و باقری)، پلاک ۳۵۲',ll:'35.7035435,51.4030130',c:'PC33+C6',n:'rbvhtApxO3Oa',h:'السبت إلى الأربعاء، 9:00 إلى 13:30',w:['رسم كل ختم <strong>15 دولاراً</strong>، والدفع بالدولار.','اجلب المبلغ مضبوطاً حسب عدد أختامك (15 أو 30 دولاراً مثلاً)، فالموظف لا يستلم 100 دولار ويرجع لك الباقي.','<strong>للخريجين:</strong> ختم الرسالة المجلدة (على صورة الجلسة) <strong>مجاني</strong>، بدون أي مبلغ إضافي.']}];
 const ul=l=>`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 // One road for everyone: a0 and b0 are the two sets of papers from the university, t1 to t4 the shared stations
 const P={
@@ -159,9 +159,11 @@ const fit=()=>{const d=$('dlg');d.style.cssText='';d.style.zoom=1;
   // Shrink a little on very short screens so the popup never needs scrolling
   for(let z=1;z>.7&&(d.getBoundingClientRect().height>innerHeight-14||d.scrollHeight>d.clientHeight+1);z-=.04){d.style.zoom=z;d.style.maxHeight=(innerHeight-16)/z+'px';d.style.width=Math.min(460,innerWidth-20)/z+'px'}};
 const snappView=p=>{const t=framed||!(droid||ios)?' target="_blank" rel="noopener"':'';
-  $('body').innerHTML=`<div class="cp"><div><small>عنوان المقصد في اسنپ</small><strong lang="fa" id="q">${p.q}</strong></div><button class="btn" id="cp">نسخ</button></div>
+  // Snapp's search takes coordinates as Google Maps writes them, or a plus code: no address wording to mismatch
+  const row=(id,l,v)=>`<div class="cp"><div><small>${l}</small><strong dir="ltr">${v}</strong></div><button class="btn" data-cp="${v}" id="${id}">نسخ</button></div>`;
+  $('body').innerHTML=row('cp','الموقع الدقيق للمقصد',p.ll.split(',').map(n=>(+n).toFixed(6)).join(', '))+row('cp2','إذا ما طلع، جرب هذا الكود',p.c+' تهران')+`
   <a class="btn main" id="app" href="${droid?snappApp:'https://app.snapp.taxi'}"${t}>${I.s}فتح تطبيق اسنپ</a>
-  <p class="hint">${droid?'انسخ العنوان أولاً، ثم افتح التطبيق والصقه بخانة «مقصد».':'انسخ العنوان أولاً، ثم افتح اسنپ واختر «تاکسی» والصقه بخانة «مقصد».'}</p>
+  <p class="hint">${droid?'انسخ الموقع أولاً، ثم افتح التطبيق والصقه بخانة «مقصد».':'انسخ الموقع أولاً، ثم افتح اسنپ واختر «تاکسی» والصقه بخانة «مقصد».'}</p>
   <button class="btn back" id="back">رجوع إلى تفاصيل المحطة</button>`;$('fin').parentNode.hidden=true;fit()};
 const copy=t=>{
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';$('dlg').append(a);a.select();
@@ -172,7 +174,7 @@ $('map').onclick=hit;$('map').onkeydown=e=>{if(e.key=='Enter'||e.key==' ')hit(e)
 $('body').onclick=async e=>{const p=P[cur],on=q=>e.target.closest(q);
   if(on('#toS'))snappView(p);
   else if(on('#back'))show(cur);
-  else if(on('#cp'))$('cp').textContent=await copy(p.q)?'انتسخ':'انسخه يدوياً';
+  else if(on('[data-cp]')){const b=on('[data-cp]');for(const x of document.querySelectorAll('[data-cp]'))x.textContent='نسخ';b.textContent=await copy(b.dataset.cp)?'انتسخ':'انسخه يدوياً'}
   else if(on('[data-go]')&&(droid||ios)){const k=on('[data-go]').dataset.go,L=links(p);
     // iPhone shows its own open/cancel question; Android has none, so ask here. No timed web fallback: it opened the web page as well as the app
     if(ios)$('alt').innerHTML=`ما عندك التطبيق؟ <a href="${L.web[k]}" target="_blank" rel="noopener">افتحه بالمتصفح</a>`;
