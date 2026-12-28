@@ -138,10 +138,9 @@ const links=p=>{
   const web={n:'https://nshn.ir/'+p.n,g:'https://www.google.com/maps/search/?api=1&query='+p.ll},[la,ln]=p.ll.split(',');
   const it=(u,sch,pkg,w)=>`intent:${u}#Intent;scheme=${sch};package=${pkg};S.browser_fallback_url=${encodeURIComponent(w)};end`;
   return {web,app:droid?{n:it(`//nshn.ir/?lat=${la}&lng=${ln}`,'https','org.rajman.neshan.traffic.tehran.navigator',web.n),g:it(`//www.google.com/maps/search/?api=1&query=${p.ll}`,'https','com.google.android.apps.maps',web.g)}:ios?{n:'neshan://?ll='+p.ll,g:`comgooglemaps://?q=${p.ll}&zoom=17`}:web}};
-// snapp://ride is the taxi section, in whichever of Snapp's two Android apps is installed (snapp://open is the
-// general home screen). The pins are Snapp's own web format: from here to this point; the app may ignore them
-const snappApp=p=>{const [lat,lng]=p.ll.split(',').map(Number);
-  return `intent://ride?rideFrom=${encodeURIComponent(JSON.stringify({pins:['here',{lat,lng}]}))}#Intent;scheme=snapp;S.browser_fallback_url=${encodeURIComponent('https://app.snapp.taxi')};end`};
+// snappcab:// is the taxi section of the Snapp app. snapp://open and snapp://ride both restart on the general home screen,
+// and the app ignores a destination sent with any of them
+const snappApp=`intent://open#Intent;scheme=snappcab;S.browser_fallback_url=${encodeURIComponent('https://app.snapp.taxi')};end`;
 const svg=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
 const I={org:svg('<path d="M4 21V5l8-2v18M12 9l8 2v10M2 21h20M7.500 9h1M7.500 13h1M7.500 17h1M15.500 14h1M15.500 17.500h1"/>'),pin:svg('<path d="M12 21.500s7-6.400 7-12a7 7 0 1 0-14 0c0 5.600 7 12 7 12z"/><circle cx="12" cy="9.500" r="2.500"/>'),time:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
 s:svg('<path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M5 16v3M19 16v3M7 14h1M16 14h1"/>'),n:svg('<path d="M12 3l7 17-7-4-7 4z"/>'),g:svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>')};
@@ -161,7 +160,7 @@ const fit=()=>{const d=$('dlg');d.style.cssText='';d.style.zoom=1;
   for(let z=1;z>.7&&(d.getBoundingClientRect().height>innerHeight-14||d.scrollHeight>d.clientHeight+1);z-=.04){d.style.zoom=z;d.style.maxHeight=(innerHeight-16)/z+'px';d.style.width=Math.min(460,innerWidth-20)/z+'px'}};
 const snappView=p=>{const t=framed||!(droid||ios)?' target="_blank" rel="noopener"':'';
   $('body').innerHTML=`<div class="cp"><div><small>عنوان المقصد في اسنپ</small><strong lang="fa" id="q">${p.q}</strong></div><button class="btn" id="cp">نسخ</button></div>
-  <a class="btn main" id="app" href="${droid?snappApp(p):'https://app.snapp.taxi'}"${t}>${I.s}فتح تطبيق اسنپ</a>
+  <a class="btn main" id="app" href="${droid?snappApp:'https://app.snapp.taxi'}"${t}>${I.s}فتح تطبيق اسنپ</a>
   <p class="hint">إذا طلعت واجهة اسنپ العامة، اختر «تاکسی» ثم الصق العنوان بالمقصد.</p>
   <button class="btn back" id="back">رجوع إلى تفاصيل المحطة</button>`;$('fin').parentNode.hidden=true;fit()};
 const copy=t=>{
