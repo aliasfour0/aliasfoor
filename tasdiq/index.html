@@ -142,7 +142,7 @@ const open=k=>{
   let h=p.b||'';
   if(p.ll){const L=links(p),t=framed||!(droid||ios)?' target="_blank" rel="noopener"':'';
     const a=(k,n)=>`<a class="btn${k=='s'?' main':''}" data-go="${k}" href="${L.app[k]}"${t}>${I[k]}${n}</a>`;
-    h=`<dl><div>${I.org}<dt>المؤسسة</dt><dd lang="fa">${p.fa}</dd></div><div>${I.pin}<dt>الموقع</dt><dd lang="fa">${p.adr}</dd></div>${p.h?`<div>${I.time}<dt>الدوام</dt><dd>${p.h}</dd></div>`:''}</dl><div class="apps">${a('s','اسنپ')}${a('n','نشان')}${a('g','خرائط گوگل')}</div><p class="hint" id="hint" aria-live="polite">زر اسنپ ينسخ الموقع، إذا ما طلع المقصد الصقه.</p>${p.w?`<div class="care"><strong>تنبيهات</strong>${ul(p.w)}</div>`:''}`}
+    h=`<dl><div>${I.org}<dt>المؤسسة</dt><dd lang="fa">${p.fa}</dd></div><div>${I.pin}<dt>الموقع</dt><dd lang="fa">${p.adr}</dd></div>${p.h?`<div>${I.time}<dt>الدوام</dt><dd>${p.h}</dd></div>`:''}</dl><div class="apps">${a('s','اسنپ')}${a('n','نشان')}${a('g','خرائط گوگل')}</div><p class="hint" id="hint" aria-live="polite">زر اسنپ ينسخ الموقع، الصقه بخانة «مقصد» في التطبيق.</p>${p.w?`<div class="care"><strong>تنبيهات</strong>${ul(p.w)}</div>`:''}`}
   $('body').innerHTML=h;
   fin();const d=$('dlg');d.style.cssText='';d.style.zoom=1;d.showModal();
   // Shrink a little on very short screens so the popup never needs scrolling
@@ -158,7 +158,7 @@ const hit=e=>{const r=e.target.closest('.stn');if(r){e.preventDefault();open(r.i
 $('map').onclick=hit;$('map').onkeydown=e=>{if(e.key=='Enter'||e.key==' ')hit(e)};
 $('body').onclick=async e=>{const a=e.target.closest('[data-go]');if(!a)return;const p=stations[cur.slice(1)-1],k=a.dataset.go;
   if(k=='n'&&ios)setTimeout(()=>{if(!document.hidden)location.href=links(p).web.n},2500);
-  if(k=='s')$('hint').textContent=await copy(p.ll)?'انتسخ الموقع، إذا ما طلع المقصد الصقه بخانته.':'انسخ الموقع: '+p.ll};
+  if(k=='s')$('hint').textContent=await copy(p.ll)?'انتسخ الموقع. في اسنپ اختر تاكسي والصقه بخانة «مقصد».':'انسخ الموقع: '+p.ll};
 $('dlg').onclose=()=>document.documentElement.classList.remove('lock');
 $('fin').onclick=()=>{done[cur]=!done[cur];try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}const p=pos;draw();place(p);drive();done[cur]?$('dlg').close():fin()};
 $('x').onclick=()=>$('dlg').close();
