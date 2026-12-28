@@ -233,15 +233,18 @@ function calc(p){
     const a=num(t.out),b=num(t.in);let n=0,note='',bad=false,end=b;
     const half=['out','in'].find(k=>t[k]&&num(t[k])===null);
     if(half){bad=true;note='أعد اختيار التاريخ';return{t,a:null,end:0,n:0,note,bad,done:false}}
-    // Nothing is counted until both dates are in.
+    // Both the departure day and the return day count. Nothing is counted until both dates are in.
     if(b===null)note='';else if(a===null)note='أدخل تاريخ المغادرة';
     else if(b<a){bad=true}
-    else{n=b-a;if(b>now)note='تتضمن أياماً لم تأتِ بعد'}
+    else{n=b-a+1;if(b>now)note='تتضمن أياماً لم تأتِ بعد'}
     return{t,a,end,n,note,bad,done:a!==null&&b!==null};
   });
-  const ok=list.filter(x=>x.done&&!x.bad).sort((x,y)=>x.a-y.a);
+  const ok=list.filter(x=>x.done&&!x.bad).sort((x,y)=>x.a-y.a||x.end-y.end);
   let total=0;
-  ok.forEach((x,i)=>{if(i&&x.a<ok[i-1].end){x.note='أيامها مشتركة مع سفرة أخرى';x.bad=true}total+=x.n});
+  ok.forEach((x,i)=>{if(i&&x.a<ok[i-1].end){x.note='أيامها مشتركة مع سفرة أخرى';x.bad=true}
+    // Leaving again on the day of return: that day is already in the previous trip.
+    else if(i&&x.a===ok[i-1].end)x.n--;
+    total+=x.n});
   return{list,ok,total,now};
 }
 
