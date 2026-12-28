@@ -75,6 +75,7 @@ dt{font-size:13px;color:var(--soft)}dd{margin:0;font-weight:600}
 #ask{width:min(320px,calc(100vw - 40px));padding:22px 18px 18px;text-align:center}#ask h2{margin-bottom:16px}
 .hint{font-size:13px;color:var(--soft);text-align:center;margin-top:-6px}.care{font-size:15px;line-height:1.5}.end{padding:12px 16px 16px}
 .cp{display:flex;align-items:center;gap:10px;background:var(--ground);border-radius:12px;padding:10px 12px}.cp div{flex:1}.cp small{display:block;font-size:13px;color:var(--soft)}.cp strong{user-select:all;display:block;text-align:right}.cp .btn{background:var(--paper);min-width:74px}
+.cp,.cp .btn{transition:background .25s,color .25s,border-color .25s}.cp .btn{min-width:88px}.cp.ok{background:light-dark(#d3e8e3,#2c4f4b)}.cp.ok .btn{background:var(--teal);border-color:var(--teal);color:#fff}
 .back{border:0;font-weight:400;color:var(--soft);margin-bottom:12px}
 #fin{width:100%;border-color:var(--teal)}#fin.on{border-color:var(--line);color:var(--soft)}
 @media(max-height:600px){dialog{font-size:14.5px;line-height:1.45}#pic{height:48px}#body{gap:8px;padding-top:8px}.end{padding:8px 16px 10px}dl div{padding:6px 12px}}
@@ -176,10 +177,11 @@ const copy=t=>{
   return ok?Promise.resolve(true):(navigator.clipboard?.writeText(t)??Promise.reject()).then(()=>true,()=>false)};
 const hit=e=>{const r=e.target.closest('.stn');if(r){e.preventDefault();open(r.id)}};
 $('map').onclick=hit;$('map').onkeydown=e=>{if(e.key=='Enter'||e.key==' ')hit(e)};
-$('body').onclick=async e=>{const p=P[cur],on=q=>e.target.closest(q);
+let cpT;$('body').onclick=async e=>{const p=P[cur],on=q=>e.target.closest(q);
   if(on('#toS'))snappView(p);
   else if(on('#back'))show(cur);
-  else if(on('[data-cp]')){const b=on('[data-cp]');for(const x of document.querySelectorAll('[data-cp]'))x.textContent='نسخ';b.textContent=await copy(b.dataset.cp)?'انتسخ':'انسخه يدوياً'}
+  else if(on('[data-cp]')){const b=on('[data-cp]'),ok=await copy(b.dataset.cp),row=b.closest('.cp');
+    b.textContent=ok?'انتسخ ✓':'انسخه يدوياً';row.classList.toggle('ok',ok);clearTimeout(cpT);cpT=setTimeout(()=>{b.textContent='نسخ';row.classList.remove('ok')},2000)}
   else if(on('[data-go]')&&(droid||ios)){const k=on('[data-go]').dataset.go,L=links(p);
     // iPhone shows its own open/cancel question; Android has none, so ask here. No timed web fallback: it opened the web page as well as the app
     if(ios)$('alt').innerHTML=`ما عندك التطبيق؟ <a href="${L.web[k]}" target="_blank" rel="noopener">افتحه بالمتصفح</a>`;
