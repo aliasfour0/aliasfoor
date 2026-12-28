@@ -69,10 +69,11 @@ dt{font-size:13px;color:var(--soft)}dd{margin:0;font-weight:600}
 #body ul,#body ol{margin:2px 0 0;padding-inline-start:20px}#body ol li+li{margin-top:7px}
 .btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:700;text-decoration:none;text-align:center}
 .apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.apps .btn{flex-direction:column;gap:2px;font-size:15px;line-height:1.4;padding-block:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .main{background:var(--teal);border-color:var(--teal);color:#fff}
+.hint:empty{display:none}.hint a{color:inherit;font-weight:700}
+#ask{width:min(320px,calc(100vw - 40px));padding:22px 18px 18px;text-align:center}#ask h2{margin-bottom:16px}
 .hint{font-size:13px;color:var(--soft);text-align:center;margin-top:-6px}.care{font-size:15px;line-height:1.5}.end{padding:12px 16px 16px}
-.big{min-height:64px;gap:12px;font-size:18px;line-height:1.4}.big small{display:block;font-size:13px;font-weight:400}
-.or{text-align:center;font-size:14px;color:var(--soft)}
 .cp{display:flex;align-items:center;gap:10px;background:var(--ground);border-radius:12px;padding:10px 12px}.cp div{flex:1}.cp small{display:block;font-size:13px;color:var(--soft)}.cp strong{user-select:all}.cp .btn{background:var(--paper);min-width:74px}
 .back{border:0;font-weight:400;color:var(--soft);margin-bottom:12px}
 #fin{width:100%;border-color:var(--teal)}#fin.on{border-color:var(--line);color:var(--soft)}
@@ -80,6 +81,7 @@ dt{font-size:13px;color:var(--soft)}dd{margin:0;font-weight:600}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><div class="top"><svg id="pic" viewBox="-75 -92 150 92" aria-hidden="true"></svg><div><h2 id="dt"></h2><p id="dd"></p></div><button id="x" aria-label="إغلاق">✕</button></div><div id="body"></div><div class="end"><button class="btn" id="fin"></button></div></dialog>
 
+<dialog id="ask" aria-labelledby="at"><h2 id="at"></h2><div class="two"><a class="btn main" id="ao">فتح</a><button class="btn" id="ac">إلغاء</button></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -133,11 +135,9 @@ const fin=()=>{const on=!!done[cur];$('fin').classList.toggle('on',on);$('fin').
 // Inside a frame (a preview) app links are blocked, so plain web links are used there.
 const ua=navigator.userAgent,framed=self!==top,droid=!framed&&/Android/i.test(ua),ios=!framed&&/iPhone|iPad|iPod/i.test(ua);
 const links=p=>{
-  const web={s:`https://app.snapp.taxi/pre-ride?geo=${encodeURIComponent('geo:'+p.ll)}`,n:'https://nshn.ir/'+p.n,g:'https://www.google.com/maps/search/?api=1&query='+p.ll},[la,ln]=p.ll.split(',');
+  const web={n:'https://nshn.ir/'+p.n,g:'https://www.google.com/maps/search/?api=1&query='+p.ll},[la,ln]=p.ll.split(',');
   const it=(u,sch,pkg,w)=>`intent:${u}#Intent;scheme=${sch};package=${pkg};S.browser_fallback_url=${encodeURIComponent(w)};end`;
-  return {web,app:droid?{
-    // Snapp's web page reads ?geo= as: from here to that point. Its Android app ignores the point, so keep this link in the browser
-    s:it(web.s.replace('https:',''),'https','com.android.chrome',web.s),n:it(`//nshn.ir/?lat=${la}&lng=${ln}`,'https','org.rajman.neshan.traffic.tehran.navigator',web.n),g:it(`//www.google.com/maps/search/?api=1&query=${p.ll}`,'https','com.google.android.apps.maps',web.g)}:ios?{...web,n:'neshan://?ll='+p.ll}:web}};
+  return {web,app:droid?{n:it(`//nshn.ir/?lat=${la}&lng=${ln}`,'https','org.rajman.neshan.traffic.tehran.navigator',web.n),g:it(`//www.google.com/maps/search/?api=1&query=${p.ll}`,'https','com.google.android.apps.maps',web.g)}:ios?{n:'neshan://?ll='+p.ll,g:`comgooglemaps://?q=${p.ll}&zoom=17`}:web}};
 // snapp:// opens whichever of Snapp's two Android apps is installed
 const snappApp=`intent://open#Intent;scheme=snapp;S.browser_fallback_url=${encodeURIComponent('https://app.snapp.taxi')};end`;
 const svg=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
@@ -148,7 +148,7 @@ const show=k=>{
   let h=p.b||'';
   if(p.ll){const L=links(p),t=framed||!(droid||ios)?' target="_blank" rel="noopener"':'';
     const a=(k,n)=>`<a class="btn${k=='s'?' main':''}" data-go="${k}" href="${L.app[k]}"${t}>${I[k]}${n}</a>`;
-    h=`<dl><div>${I.org}<dt>المؤسسة</dt><dd lang="fa">${p.fa}</dd></div><div>${I.pin}<dt>الموقع</dt><dd lang="fa">${p.adr}</dd></div>${p.h?`<div>${I.time}<dt>الدوام</dt><dd>${p.h}</dd></div>`:''}</dl><div class="apps"><button class="btn main" id="toS">${I.s}اسنپ</button>${a('n','نشان')}${a('g','خرائط گوگل')}</div>${p.w?`<div class="care"><strong>تنبيهات</strong>${ul(p.w)}</div>`:''}`}
+    h=`<dl><div>${I.org}<dt>المؤسسة</dt><dd lang="fa">${p.fa}</dd></div><div>${I.pin}<dt>الموقع</dt><dd lang="fa">${p.adr}</dd></div>${p.h?`<div>${I.time}<dt>الدوام</dt><dd>${p.h}</dd></div>`:''}</dl><div class="apps"><button class="btn main" id="toS">${I.s}اسنپ</button>${a('n','نشان')}${a('g','خرائط گوگل')}</div><p class="hint" id="alt"></p>${p.w?`<div class="care"><strong>تنبيهات</strong>${ul(p.w)}</div>`:''}`}
   $('body').innerHTML=h;
   $('fin').parentNode.hidden=false;fin();fit();
 };
@@ -157,11 +157,9 @@ const open=k=>{$('dlg').showModal();document.documentElement.classList.add('lock
 const fit=()=>{const d=$('dlg');d.style.cssText='';d.style.zoom=1;
   // Shrink a little on very short screens so the popup never needs scrolling
   for(let z=1;z>.7&&(d.getBoundingClientRect().height>innerHeight-14||d.scrollHeight>d.clientHeight+1);z-=.04){d.style.zoom=z;d.style.maxHeight=(innerHeight-16)/z+'px';d.style.width=Math.min(460,innerWidth-20)/z+'px'}};
-const snappView=p=>{const L=links(p),t=framed||!(droid||ios)?' target="_blank" rel="noopener"':'';
-  $('body').innerHTML=`<a class="btn main big" id="go" href="${L.app.s}"${t}>${I.s}<span>اطلب اسنپ لهذا المكان<small>المبدأ مكانك الحالي، والمقصد محدد جاهز</small></span></a>
-  <p class="or">أو من التطبيق</p>
-  <div class="cp"><div><small>العنوان للبحث في اسنپ</small><strong lang="fa" id="q">${p.q}</strong></div><button class="btn" id="cp">نسخ</button></div>
-  <a class="btn" id="app" href="${droid?snappApp:'https://app.snapp.taxi'}"${t}>فتح تطبيق اسنپ</a>
+const snappView=p=>{const t=framed||!(droid||ios)?' target="_blank" rel="noopener"':'';
+  $('body').innerHTML=`<div class="cp"><div><small>عنوان المقصد في اسنپ</small><strong lang="fa" id="q">${p.q}</strong></div><button class="btn" id="cp">نسخ</button></div>
+  <a class="btn main" id="app" href="${droid?snappApp:'https://app.snapp.taxi'}"${t}>${I.s}فتح تطبيق اسنپ</a>
   <button class="btn back" id="back">رجوع إلى تفاصيل المحطة</button>`;$('fin').parentNode.hidden=true;fit()};
 const copy=t=>{
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';$('dlg').append(a);a.select();
@@ -173,7 +171,12 @@ $('body').onclick=async e=>{const p=P[cur],on=q=>e.target.closest(q);
   if(on('#toS'))snappView(p);
   else if(on('#back'))show(cur);
   else if(on('#cp'))$('cp').textContent=await copy(p.q)?'انتسخ':'انسخه يدوياً';
-  else if(on('[data-go=n]')&&ios)setTimeout(()=>{if(!document.hidden)location.href=links(p).web.n},2500)};
+  else if(on('[data-go]')&&(droid||ios)){const k=on('[data-go]').dataset.go,L=links(p);
+    // iPhone shows its own open/cancel question; Android has none, so ask here. No timed web fallback: it opened the web page as well as the app
+    if(ios)$('alt').innerHTML=`ما عندك التطبيق؟ <a href="${L.web[k]}" target="_blank" rel="noopener">افتحه بالمتصفح</a>`;
+    else{e.preventDefault();$('at').textContent=k=='n'?'فتح تطبيق نشان؟':'فتح تطبيق خرائط گوگل؟';$('ao').href=L.app[k];$('ask').showModal()}}};
+$('ac').onclick=()=>$('ask').close();$('ao').onclick=()=>setTimeout(()=>$('ask').close(),50);
+$('ask').onclick=e=>{if(e.target==$('ask'))$('ask').close()};
 $('dlg').onclose=()=>document.documentElement.classList.remove('lock');
 $('fin').onclick=()=>{done[cur]=!done[cur];try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}const p=pos;draw();place(p);drive();done[cur]?$('dlg').close():fin()};
 $('x').onclick=()=>$('dlg').close();
