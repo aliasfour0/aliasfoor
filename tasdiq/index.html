@@ -129,9 +129,11 @@ const fin=()=>{const on=!!done[cur];$('fin').classList.toggle('on',on);$('fin').
 // Inside a frame (a preview) app links are blocked, so plain web links are used there.
 const ua=navigator.userAgent,framed=self!==top,droid=!framed&&/Android/i.test(ua),ios=!framed&&/iPhone|iPad|iPod/i.test(ua);
 const links=p=>{
-  const web={s:'https://app.snapp.taxi',n:'https://nshn.ir/'+p.n,g:'https://www.google.com/maps/search/?api=1&query='+p.ll},[la,ln]=p.ll.split(',');
+  const web={s:'https://app.snapp.taxi/pre-ride',n:'https://nshn.ir/'+p.n,g:'https://www.google.com/maps/search/?api=1&query='+p.ll},[la,ln]=p.ll.split(',');
   const it=(u,sch,pkg,w)=>`intent:${u}#Intent;scheme=${sch};package=${pkg};S.browser_fallback_url=${encodeURIComponent(w)};end`;
-  return {web,app:droid?{s:web.s,n:it(`//nshn.ir/?lat=${la}&lng=${ln}`,'https','org.rajman.neshan.traffic.tehran.navigator',web.n),g:it(`//www.google.com/maps/search/?api=1&query=${p.ll}`,'https','com.google.android.apps.maps',web.g)}:ios?{...web,n:'neshan://?ll='+p.ll}:web}};
+  return {web,app:droid?{
+    // snapp:// is Snapp's own scheme, so it opens whichever of its two Android apps is installed
+    s:`intent://open#Intent;scheme=snapp;S.browser_fallback_url=${encodeURIComponent(web.s)};end`,n:it(`//nshn.ir/?lat=${la}&lng=${ln}`,'https','org.rajman.neshan.traffic.tehran.navigator',web.n),g:it(`//www.google.com/maps/search/?api=1&query=${p.ll}`,'https','com.google.android.apps.maps',web.g)}:ios?{...web,n:'neshan://?ll='+p.ll}:web}};
 const svg=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
 const I={org:svg('<path d="M4 21V5l8-2v18M12 9l8 2v10M2 21h20M7.500 9h1M7.500 13h1M7.500 17h1M15.500 14h1M15.500 17.500h1"/>'),pin:svg('<path d="M12 21.500s7-6.400 7-12a7 7 0 1 0-14 0c0 5.600 7 12 7 12z"/><circle cx="12" cy="9.500" r="2.500"/>'),time:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
 s:svg('<path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M5 16v3M19 16v3M7 14h1M16 14h1"/>'),n:svg('<path d="M12 3l7 17-7-4-7 4z"/>'),g:svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>')};
@@ -148,16 +150,6 @@ const open=k=>{
   document.documentElement.classList.add('lock');
 };
 
-// Snapp ships two Android apps (Google Play and its own site). Try the destination in each, then just
-// opening each, then the web page. A failed try comes back as #snapp-N, which starts the next one.
-const PK=['cab.snapp.passenger.play','cab.snapp.passenger'];
-const snapp=(p,n)=>{
-  const tries=[...PK.map(k=>[`${p.ll}?q=${p.ll}`,'geo',k]),...PK.map(k=>['//app.snapp.taxi/','https',k])];
-  if(n>=tries.length){history.replaceState(null,'',location.pathname);location.href='https://app.snapp.taxi';return}
-  const [u,sch,k]=tries[n];
-  location.href=`intent:${u}#Intent;scheme=${sch};package=${k};S.browser_fallback_url=${encodeURIComponent(location.href.split('#')[0]+'#snapp-'+(n+1))};end`;
-};
-addEventListener('hashchange',()=>{const m=/^#snapp-(\d)$/.exec(location.hash);if(m&&cur&&P[cur].ll&&droid)snapp(P[cur],+m[1])});
 const copy=t=>{
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';$('dlg').append(a);a.select();
   let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();
@@ -166,7 +158,6 @@ const hit=e=>{const r=e.target.closest('.stn');if(r){e.preventDefault();open(r.i
 $('map').onclick=hit;$('map').onkeydown=e=>{if(e.key=='Enter'||e.key==' ')hit(e)};
 $('body').onclick=async e=>{const a=e.target.closest('[data-go]');if(!a)return;const p=stations[cur.slice(1)-1],k=a.dataset.go;
   if(k=='n'&&ios)setTimeout(()=>{if(!document.hidden)location.href=links(p).web.n},2500);
-  if(k=='s'&&droid){e.preventDefault();copy(p.ll).then(ok=>$('hint').textContent=ok?'انتسخ الموقع، إذا ما طلع المقصد الصقه بخانته.':'انسخ الموقع: '+p.ll);snapp(p,0);return}
   if(k=='s')$('hint').textContent=await copy(p.ll)?'انتسخ الموقع، إذا ما طلع المقصد الصقه بخانته.':'انسخ الموقع: '+p.ll};
 $('dlg').onclose=()=>document.documentElement.classList.remove('lock');
 $('fin').onclick=()=>{done[cur]=!done[cur];try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}const p=pos;draw();place(p);drive();done[cur]?$('dlg').close():fin()};
