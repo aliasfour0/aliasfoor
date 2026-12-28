@@ -161,7 +161,7 @@ const fit=()=>{const d=$('dlg');d.style.cssText='';d.style.zoom=1;
 const snappView=p=>{const t=framed||!(droid||ios)?' target="_blank" rel="noopener"':'';
   $('body').innerHTML=`<div class="cp"><div><small>عنوان المقصد في اسنپ</small><strong lang="fa" id="q">${p.q}</strong></div><button class="btn" id="cp">نسخ</button></div>
   <a class="btn main" id="app" href="${droid?snappApp:'https://app.snapp.taxi'}"${t}>${I.s}فتح تطبيق اسنپ</a>
-  <p class="hint">إذا طلعت واجهة اسنپ العامة، اختر «تاکسی» ثم الصق العنوان بالمقصد.</p>
+  <p class="hint">${droid?'انسخ العنوان أولاً، ثم افتح التطبيق والصقه بخانة «مقصد».':'انسخ العنوان أولاً، ثم افتح اسنپ واختر «تاکسی» والصقه بخانة «مقصد».'}</p>
   <button class="btn back" id="back">رجوع إلى تفاصيل المحطة</button>`;$('fin').parentNode.hidden=true;fit()};
 const copy=t=>{
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';$('dlg').append(a);a.select();
