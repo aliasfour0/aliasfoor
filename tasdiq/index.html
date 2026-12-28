@@ -138,19 +138,9 @@ const links=p=>{
   const web={n:'https://nshn.ir/'+p.n,g:'https://www.google.com/maps/search/?api=1&query='+p.ll},[la,ln]=p.ll.split(',');
   const it=(u,sch,pkg,w)=>`intent:${u}#Intent;scheme=${sch};package=${pkg};S.browser_fallback_url=${encodeURIComponent(w)};end`;
   return {web,app:droid?{n:it(`//nshn.ir/?lat=${la}&lng=${ln}`,'https','org.rajman.neshan.traffic.tehran.navigator',web.n),g:it(`//www.google.com/maps/search/?api=1&query=${p.ll}`,'https','com.google.android.apps.maps',web.g)}:ios?{n:'neshan://?ll='+p.ll,g:`comgooglemaps://?q=${p.ll}&zoom=17`}:web}};
-// The taxi screen is app.snapp.taxi/pre-ride, and Snapp has two Android apps (Google Play and its own site), so each is called
-// by name. Chrome allows one app link per tap: a miss comes back as #snapp-N, is remembered, and the next tap uses the next link.
-// Last resort is snapp://open, tested: it opens the app on its general home screen. Not useful: snapp://ride restarts the app,
-// snappcab://open ends on the web page, and a destination sent with any of them is ignored
-const snappWeb='https://app.snapp.taxi/pre-ride',SK='tasdiq-snapp';let sn=0;try{sn=Math.min(2,+localStorage.getItem(SK)||0)}catch{}
-const snappApp=()=>{
-  if(!droid)return ios?'snapp://open':snappWeb;
-  const back=encodeURIComponent(sn<2?location.href.split('#')[0]+'#snapp-'+(sn+1):snappWeb);
-  return sn<2?`intent://app.snapp.taxi/pre-ride#Intent;scheme=https;package=${['cab.snapp.passenger.play','cab.snapp.passenger'][sn]};S.browser_fallback_url=${back};end`:`intent://open#Intent;scheme=snapp;S.browser_fallback_url=${back};end`};
-const miss=()=>{const m=/^#snapp-([12])$/.exec(location.hash);if(!m)return;
-  sn=+m[1];try{localStorage.setItem(SK,sn)}catch{}history.replaceState(null,'',location.href.split('#')[0]);
-  if($('app')){$('app').href=snappApp();$('app').lastChild.textContent='اضغط مرة ثانية لفتح اسنپ'}};
-addEventListener('hashchange',miss);miss();
+// Tested on an Android phone: snapp://open opens the app in one tap, on its general home screen. No link found opens the taxi
+// screen in the app, and a destination sent with a link is ignored, so the coordinates are copied instead
+const snappWeb='https://app.snapp.taxi',snappApp=droid?`intent://open#Intent;scheme=snapp;S.browser_fallback_url=${encodeURIComponent(snappWeb)};end`:ios?'snapp://open':snappWeb;
 const svg=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
 const I={org:svg('<path d="M4 21V5l8-2v18M12 9l8 2v10M2 21h20M7.500 9h1M7.500 13h1M7.500 17h1M15.500 14h1M15.500 17.500h1"/>'),pin:svg('<path d="M12 21.500s7-6.400 7-12a7 7 0 1 0-14 0c0 5.600 7 12 7 12z"/><circle cx="12" cy="9.500" r="2.500"/>'),time:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
 s:svg('<path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M5 16v3M19 16v3M7 14h1M16 14h1"/>'),n:svg('<path d="M12 3l7 17-7-4-7 4z"/>'),g:svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>')};
@@ -171,8 +161,8 @@ const fit=()=>{const d=$('dlg');d.style.cssText='';d.style.zoom=1;
 const snappView=p=>{const t=framed||!(droid||ios)?' target="_blank" rel="noopener"':'';
   const xy=p.ll.split(',').map(n=>(+n).toFixed(6)).join(', ');
   $('body').innerHTML=`<div class="cp"><div><small>إحداثيات المقصد</small><strong dir="ltr">${xy}</strong></div><button class="btn" data-cp="${xy}" id="cp">نسخ</button></div>
-  <a class="btn main" id="app" href="${snappApp()}"${t}>${I.s}<span>${ios||sn==2?'فتح تطبيق اسنپ':'فتح اسنپ على التاكسي'}</span></a>
-  <p class="hint">انسخ الإحداثيات، افتح اسنپ${ios||sn==2?' واختر «تاکسی»':''}، والصقها بخانة «مقصد».${ios?` <br>ما انفتح التطبيق؟ <a href="${snappWeb}" target="_blank" rel="noopener">افتحه بالمتصفح</a>`:''}</p>
+  <a class="btn main" id="app" href="${snappApp}"${t}>${I.s}<span>فتح تطبيق اسنپ</span></a>
+  <p class="hint">انسخ الإحداثيات، افتح اسنپ واختر «تاکسی»، والصقها بخانة «مقصد».${ios?` <br>ما انفتح التطبيق؟ <a href="${snappWeb}" target="_blank" rel="noopener">افتحه بالمتصفح</a>`:''}</p>
   <button class="btn back" id="back">رجوع إلى تفاصيل المحطة</button>`;$('fin').parentNode.hidden=true;fit()};
 const copy=t=>{
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';$('dlg').append(a);a.select();
